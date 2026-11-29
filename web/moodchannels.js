@@ -1288,7 +1288,7 @@
     MC.rail = h('div', { class: 'mc-rail' },
       h('a', { class: 'mc-rail-head', href: '#/moods', html: logo('mc-rail-logo'), onclick: () => NowPlaying.hide() }, brand()),
       up, wheel, down);
-    Object.assign(MC.rail, { up, down, wheel, items: new Map() });
+    Object.assign(MC.rail, { up, down, wheel, items: new Map(), names: new ResizeObserver(() => fitFrame(MC.rail)) });
     MC.rail.addEventListener('wheel', railScroll, { passive: false });
     return MC.rail;
   }
@@ -1417,6 +1417,7 @@
         el.addEventListener('mouseleave', () => still(el));
         r.items.set(x, el);
         r.wheel.append(el);
+        r.names.observe(el.lastElementChild);   // its size: the frame fits the widest channel (fitFrame)
       }
       const prev = el.dataset.o == null ? null : +el.dataset.o;
       const jump = !animate || prev == null || Math.abs(prev - o) > 1;
@@ -1435,6 +1436,25 @@
       el.onclick = () => { if (x !== MC.showing) go(x, Math.sign(o)); };
       if (jump) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('jump')));
     });
+    fitFrame(r);
+  }
+
+  /**
+   * The middle frame is as wide as the widest channel of the wheel (its picture, the gap and the longer of its name and
+   * its line) and FRAME_PAD on each side, never wider than the rail: the same for every channel, so it does not change
+   * while the wheel turns. Measured again when a name's size changes (a theme with another typeface, the text size: the
+   * names are observed); while the page is hidden nothing measures, and the width found before is kept.
+   */
+  const FRAME_PAD = 14;
+  function fitFrame(r) {
+    let w = 0;
+    for (const el of r.items.values()) {
+      const pic = el.firstElementChild, text = el.lastElementChild;
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      w = Math.max(w, pic.offsetWidth + gap + Math.max(...[...text.children].map(c => c.scrollWidth)));
+    }
+    if (!(w > 0) || !r.wheel.clientWidth) return;
+    r.wheel.style.setProperty('--mc-frame-w', Math.min(r.wheel.clientWidth + 12, Math.ceil(w) + 2 * FRAME_PAD) + 'px');
   }
 
   /**

@@ -205,7 +205,9 @@ html:root[data-ext-source="moodchannels"]:not(.mc-radio)[data-theme="vinyl"] #np
 .mc-rail-step.down .i { transform: none; }
 .mc-wheel { position: relative; height: 400px; perspective: 700px; }      /* the channel picker wheel, the channel playing in the middle */
 /* the frame in the middle stays put (its blur is drawn once); only the channels move, by transform and opacity */
-.mc-wheel::before { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 72px; margin-top: -36px; border-radius: 14px;
+/* as wide as the widest channel and a margin (moodchannels.js fitFrame), centred under the ▲ ▼; the whole rail before that */
+.mc-wheel::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--mc-frame-w, calc(100% + 12px)); height: 72px;
+  margin: -36px 0 0 calc(var(--mc-frame-w, calc(100% + 12px)) / -2); box-sizing: border-box; border-radius: 14px;
   background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .mc-rail-item { all: unset; position: absolute; left: 0; right: 0; top: 50%; height: 60px; margin-top: -30px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 8px; cursor: pointer; transform-origin: 50% 50%; will-change: transform, opacity;
