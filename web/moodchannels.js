@@ -678,7 +678,7 @@
    * The now-playing page's cover while a radio, the Smart Playlist or a channel plays answers a swipe as 👍 / 👎 do: to
    * the right it flips round and a 👍 flashes on it, to the left it drops away with a 👎 and the next track comes. A
    * mouse drag or a touch moves the cover with the pointer first; a trackpad's two-finger swipe (a sideways wheel) does
-   * it at once. In a channel the vote is the channel's, the same as its 👍 / 👎 on the wheel beside the cover.
+   * it at once. In a channel the vote is the channel's, the same as its 👍 / 👎 on the player bar's band.
    */
   const SWIPE = { px: 90, wheel: 120 };
   const FLING = 1.6;                                          // the least speed a 👎 cover flies out at, px per ms
@@ -846,7 +846,7 @@
    * Whether the hint beside the cover leaves the window or touches anything shown on the page: the cover, the song info,
    * the radio's band (#np-ext), the lyrics … Anything drawn there, so every layout is covered, not only the known ones;
    * what lies wholly behind the cover (the page's backdrop, the cover's own picture) is not in the way. A box drawn by
-   * a theme (a panel's frame, fill or glow: the terminal's lyrics screen, the channel wheel's 👍 / 👎 pill) is kept
+   * a theme (a panel's frame, fill or glow: the terminal's lyrics screen) is kept
    * clear by FRAME: a box beside the cover may not be touched at all, and one the cover sits in (a backdrop panel) only
    * keeps the hint off its edges.
    */
@@ -1283,9 +1283,9 @@
     const up = h('button', { class: 'mc-rail-step', html: icon('down'), onclick: () => step(-1) });
     const down = h('button', { class: 'mc-rail-step down', html: icon('down'), onclick: () => step(1) });
     const wheel = h('div', { class: 'mc-wheel' });
-    // 👍 / 👎 on the track playing, in the channel playing: right of the wheel's middle frame
+    // no 👍 / 👎 on the wheel: on this page the swipe on the cover is the vote, as with a radio (the pair is kept, not
+    // shown, so setVotes treats the wheel as it does the band)
     const v = voteButtons();
-    wheel.append(v.votes);
     MC.rail = h('div', { class: 'mc-rail' },
       h('a', { class: 'mc-rail-head', href: '#/moods', html: logo('mc-rail-logo'), onclick: () => NowPlaying.hide() }, brand()),
       up, wheel, down);
@@ -1324,7 +1324,7 @@
     step(Math.sign(r.wheelSum));
   }
 
-  /** The 👍 / 👎 pair: one on the bar's band, one on the now-playing wheel, both showing the same vote. */
+  /** The 👍 / 👎 pair: one on the bar's band (shown), one kept on the now-playing wheel (not shown), both the same vote. */
   function voteButtons(fn = vote) {
     const yes = h('button', { class: 'mc-vote yes', 'aria-pressed': 'false', html: THUMB, onclick: e => { e.stopPropagation(); fn(1); } });
     const no = h('button', { class: 'mc-vote no', 'aria-pressed': 'false', html: THUMB, onclick: e => { e.stopPropagation(); fn(-1); } });

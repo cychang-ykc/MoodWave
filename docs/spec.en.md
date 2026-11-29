@@ -418,7 +418,7 @@ The vote has the same effect as the vote on the player bar (5.3, 6.5).
 Each time the now-playing page opens, a faint 👎 shows at the left of the cover and a faint 👍 at the right.
 They show 5 times and then go away. They are not buttons.
 
-While a channel plays, the swipe gives the channel's vote, the same as the 👍 and 👎 next to the channel list. Shuffle All has no votes, so its cover cannot be swiped.
+While a channel plays, the swipe gives the channel's vote, the same as the 👍 and 👎 on the channel band (4.7). The channel list on this page has no 👍 and 👎. Shuffle All has no votes, so its cover cannot be swiped.
 
 ## 6. Smart Playlist
 
