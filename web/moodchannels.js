@@ -1290,6 +1290,7 @@
       up, wheel, down);
     Object.assign(MC.rail, { up, down, wheel, items: new Map(), names: new ResizeObserver(() => fitFrame(MC.rail)) });
     MC.rail.addEventListener('wheel', railScroll, { passive: false });
+    wheelDrag(wheel);
     return MC.rail;
   }
 
@@ -1321,6 +1322,44 @@
     if (Math.abs(r.wheelSum) < 30) return;
     r.wheelDone = true;
     step(Math.sign(r.wheelSum));
+  }
+
+  /**
+   * A press and drag up or down on the wheel turns it too (a mouse or a finger): one channel for every DRAG_ROW px,
+   * through the same step() as ▲▼, so nothing moves per frame but the channels it steps to. A drag is not a click.
+   */
+  const DRAG_ROW = 44, DRAG_START = 6;
+  function wheelDrag(wheel) {
+    let d = null, dragged = false;
+    wheel.addEventListener('pointerdown', e => {
+      dragged = false;
+      if (e.button === 0) d = { id: e.pointerId, y: e.clientY, on: false };
+    });
+    wheel.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dy = e.clientY - d.y;
+      if (!d.on) {
+        if (Math.abs(dy) < DRAG_START) return;
+        d.on = true;
+        d.y = e.clientY;                                     // the steps count from here: the first one is a whole row away
+        wheel.setPointerCapture(e.pointerId);
+        wheel.classList.add('mc-wheel-drag');
+        return;
+      }
+      if (Math.abs(dy) < DRAG_ROW) return;
+      const s = Math.sign(dy);
+      d.y += s * DRAG_ROW;
+      step(-s);                                              // up brings the next channel to the middle, as ▼ does
+    });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      dragged = d.on;
+      d = null;
+      wheel.classList.remove('mc-wheel-drag');
+    };
+    wheel.addEventListener('pointerup', end);
+    wheel.addEventListener('pointercancel', end);
+    wheel.addEventListener('click', e => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
   /** The 👍 / 👎 pair: on the bar's band and on a radio's band (the now-playing page votes by a swipe on the cover). */

@@ -203,7 +203,10 @@ html:root[data-ext-source="moodchannels"]:not(.mc-radio)[data-theme="vinyl"] #np
 .mc-rail-step:hover { opacity: 1; background: rgba(255,255,255,.14); }
 .mc-rail-step .i { width: 20px; height: 20px; transform: rotate(180deg); stroke-width: 2.4; }
 .mc-rail-step.down .i { transform: none; }
-.mc-wheel { position: relative; height: 400px; perspective: 700px; }      /* the channel picker wheel, the channel playing in the middle */
+.mc-wheel { position: relative; height: 400px; perspective: 700px;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }      /* the channel picker wheel, the channel playing in the middle */
+/* dragged up or down to turn it (moodchannels.js): no click on the channel let go over, the hand closed meanwhile */
+.mc-wheel.mc-wheel-drag, .mc-wheel.mc-wheel-drag * { cursor: grabbing; }
 /* the frame in the middle stays put (its blur is drawn once); only the channels move, by transform and opacity */
 /* as wide as the widest channel and a margin (moodchannels.js fitFrame), centred under the ▲ ▼; the whole rail before that */
 .mc-wheel::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--mc-frame-w, calc(100% + 12px)); height: 72px;
@@ -217,6 +220,7 @@ html:root[data-ext-source="moodchannels"]:not(.mc-radio)[data-theme="vinyl"] #np
 .mc-rail-item.jump { transition: none; }
 .mc-rail-item.far { opacity: 0; pointer-events: none; }
 .mc-rail-item:not(.on):hover { opacity: 1; }
+.mc-rail-item.on { cursor: grab; }                          /* the channel playing: nothing to click, the wheel to drag */
 .mc-rail-art { position: relative; overflow: hidden; width: 52px; height: 52px; flex: none; border-radius: 10px; background: center / cover var(--art);
   box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: box-shadow .3s ease, filter .3s ease; }
 .mc-rail-text b { transition: text-shadow .3s ease; }
