@@ -418,7 +418,7 @@ The vote has the same effect as the vote on the player bar (5.3, 6.5).
 Each time the now-playing page opens, a faint 👎 shows at the left of the cover and a faint 👍 at the right.
 They show 5 times and then go away. They are not buttons.
 
-While a channel plays, the swipe gives the channel's vote, the same as the 👍 and 👎 next to the channel list. Shuffle All has no votes, so its cover cannot be swiped.
+While a channel plays, the swipe gives the channel's vote, the same as the 👍 and 👎 on the channel band. The channel list on the now-playing page has no 👍 and 👎. Its channels are at the center between ▲ and ▼. Shuffle All has no votes, so its cover cannot be swiped.
 
 ## 6. Smart Playlist
 
@@ -853,3 +853,4 @@ The page calls the service with `ext.moodchannels.<name>`:
 | 2026-10-26 | Radios, channels and the Smart Playlist add one track at a time. Votes in the queue. |
 | 2026-10-26 | "限制分析速度" is added. The default is no limit. Later, it moved to the basic card. |
 | 2026-10-26 | Swipe votes on the cover of the now-playing page. The radio label on that page has no vote buttons. |
+| 2026-11-29 | The channel list on the now-playing page also has no vote buttons. A swipe on the cover gives the vote, as for a radio. The channels are at the center between ▲ and ▼. |

@@ -1282,14 +1282,13 @@
     if (MC.rail) return MC.rail;
     const up = h('button', { class: 'mc-rail-step', html: icon('down'), onclick: () => step(-1) });
     const down = h('button', { class: 'mc-rail-step down', html: icon('down'), onclick: () => step(1) });
+    // no 👍 / 👎 here: on the now-playing page a swipe on the cover is the vote, as for a radio (coverSwipe); the
+    // channels sit centred under the arrows
     const wheel = h('div', { class: 'mc-wheel' });
-    // 👍 / 👎 on the track playing, in the channel playing: right of the wheel's middle frame
-    const v = voteButtons();
-    wheel.append(v.votes);
     MC.rail = h('div', { class: 'mc-rail' },
       h('a', { class: 'mc-rail-head', href: '#/moods', html: logo('mc-rail-logo'), onclick: () => NowPlaying.hide() }, brand()),
       up, wheel, down);
-    Object.assign(MC.rail, { up, down, wheel, items: new Map() }, v);
+    Object.assign(MC.rail, { up, down, wheel, items: new Map() });
     MC.rail.addEventListener('wheel', railScroll, { passive: false });
     return MC.rail;
   }
@@ -1324,7 +1323,7 @@
     step(Math.sign(r.wheelSum));
   }
 
-  /** The 👍 / 👎 pair: one on the bar's band, one on the now-playing wheel, both showing the same vote. */
+  /** The 👍 / 👎 pair: on the bar's band and on a radio's band (the now-playing page votes by a swipe on the cover). */
   function voteButtons(fn = vote) {
     const yes = h('button', { class: 'mc-vote yes', 'aria-pressed': 'false', html: THUMB, onclick: e => { e.stopPropagation(); fn(1); } });
     const no = h('button', { class: 'mc-vote no', 'aria-pressed': 'false', html: THUMB, onclick: e => { e.stopPropagation(); fn(-1); } });
@@ -1339,7 +1338,7 @@
     const v = t && r !== null && !(r && r.known === false) ? (r ? r.vote || 0 : 0) : null;
     MC.vote = v === null ? null : { id: t.id, ch: t.ch, v };
     for (const x of [MC.band, MC.rail]) {
-      if (!x) continue;
+      if (!x || !x.votes) continue;   // the wheel has none (a swipe on the cover votes)
       const hide = MC.vote === null;
       if (x.votes.hidden !== hide) { x.votes.hidden = hide; if (x === MC.band) fitBand(); }
       if (hide) continue;
