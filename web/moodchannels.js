@@ -403,16 +403,25 @@
 
   /**
    * ▲▼ turn the wheel at once, but the channel only starts once the presses stop (PLAY_AFTER ms): skipping through
-   * channels quickly does not start a song (and its cover, lyrics lookup …) for every channel passed.
+   * channels quickly does not start a song (and its cover, lyrics lookup …) for every channel passed. While the wheel
+   * is held (dragged, wheelDrag) nothing starts, however long it rests on a channel: the one it is let go at starts
+   * PLAY_AFTER ms after that.
    */
   const PLAY_AFTER = 350;
   function go(to, dir) {
     if (MC.playTimer == null) MC.burstFrom = MC.showing;
     MC.pendingTo = to;                                   // queues of the channels passed on the way are not shown
     MC.pendingAt = Date.now();
+    MC.pendingDir = dir;
     show(to, dir);
+    armPlay(to, dir);
+  }
+
+  function armPlay(to, dir) {
     clearTimeout(MC.playTimer);
     MC.playTimer = setTimeout(async () => {
+      // still held: wheelDrag arms it again once let go (playTimer stays set, so the burst and its start are kept)
+      if (MC.wheelHeld) return;
       MC.playTimer = null;
       const from = MC.burstFrom;
       if (MC.pendingTo !== to) return;
@@ -425,8 +434,9 @@
 
   /** A new queue of channel i arrived: show it, unless the wheel is on its way to another one or already there. */
   function sync(i) {
-    // still on its way to another channel (but a switch that never arrived is not waited for longer than 4 s)
-    if (MC.pendingTo != null && i !== MC.pendingTo && Date.now() - MC.pendingAt < PLAY_AFTER + 4000) return;
+    // still on its way to another channel (but a switch that never arrived is not waited for longer than 4 s), or the
+    // wheel is held on one: the channel still playing adding a track must not turn it back
+    if (MC.pendingTo != null && i !== MC.pendingTo && (MC.wheelHeld || Date.now() - MC.pendingAt < PLAY_AFTER + 4000)) return;
     MC.pendingTo = null;
     if (MC.showing !== i || band().roll.dataset.ch !== String(i) || (MC.rail && !MC.rail.items.size)) show(i, 0);
   }
@@ -1344,6 +1354,7 @@
         d.y = e.clientY;                                     // the steps count from here: the first one is a whole row away
         wheel.setPointerCapture(e.pointerId);
         wheel.classList.add('mc-wheel-drag');
+        MC.wheelHeld = true;                                 // no channel starts until it is let go (go)
         return;
       }
       if (Math.abs(dy) < DRAG_ROW) return;
@@ -1356,6 +1367,13 @@
       dragged = d.on;
       d = null;
       wheel.classList.remove('mc-wheel-drag');
+      if (!dragged) return;
+      MC.wheelHeld = false;
+      // let go: the channel it rests on starts PLAY_AFTER ms from now, as after the last press of ▲▼
+      if (MC.pendingTo != null && MC.playTimer != null) {
+        MC.pendingAt = Date.now();
+        armPlay(MC.pendingTo, MC.pendingDir);
+      }
     };
     wheel.addEventListener('pointerup', end);
     wheel.addEventListener('pointercancel', end);
