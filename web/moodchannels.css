@@ -210,7 +210,7 @@ html:root[data-ext-source="moodchannels"]:not(.mc-radio)[data-theme="vinyl"] #np
   margin: -36px 0 0 calc(var(--mc-frame-w, calc(100% + 12px)) / -2); box-sizing: border-box; border-radius: 14px;
   background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .mc-rail-item { all: unset; position: absolute; left: 0; right: 0; top: 50%; height: 60px; margin-top: -30px; box-sizing: border-box;
-  display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 8px; cursor: pointer; transform-origin: 50% 50%; will-change: transform, opacity;
+  display: flex; align-items: center; gap: 12px; padding: 0 8px 0 var(--mc-row-x, 8px); cursor: pointer; transform-origin: var(--mc-row-x, 8px) 50%; will-change: transform, opacity;
   transform: translateY(calc(var(--o) * 50px + clamp(-1, var(--o), 1) * 14px)) rotateX(calc(var(--o) * -17deg)) scale(var(--sc, .8));
   opacity: calc(1 - var(--a) * .24);
   transition: transform .42s cubic-bezier(.22,.9,.25,1), opacity .42s ease; }
@@ -230,7 +230,7 @@ html:root[data-ext-source="moodchannels"]:not(.mc-radio)[data-theme="vinyl"] #np
 .mc-rail-text small { font-size: 12.5px; opacity: 0; text-shadow: 0 1px 4px rgba(0,0,0,.5); transition: opacity .3s; }
 .mc-rail-item.on small { opacity: .85; }
 /* 👍 / 👎 on the track playing: the bar's band, a radio's band and the queue place them (the now-playing wheel has none:
-   a swipe on the cover votes there, and its channels are centred under the ▲ ▼) */
+   a swipe on the cover votes there; its channels start at one left edge, the widest centred under the ▲ ▼) */
 .mc-votes { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; gap: 6px; }
 .mc-votes[hidden] { display: none; }
 .mc-vote { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff;

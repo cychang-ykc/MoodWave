@@ -1283,7 +1283,7 @@
     const up = h('button', { class: 'mc-rail-step', html: icon('down'), onclick: () => step(-1) });
     const down = h('button', { class: 'mc-rail-step down', html: icon('down'), onclick: () => step(1) });
     // no 👍 / 👎 here: on the now-playing page a swipe on the cover is the vote, as for a radio (coverSwipe); the
-    // channels sit centred under the arrows
+    // channels start at one left edge, the widest centred under the arrows (fitFrame)
     const wheel = h('div', { class: 'mc-wheel' });
     MC.rail = h('div', { class: 'mc-rail' },
       h('a', { class: 'mc-rail-head', href: '#/moods', html: logo('mc-rail-logo'), onclick: () => NowPlaying.hide() }, brand()),
@@ -1455,6 +1455,8 @@
     }
     if (!(w > 0) || !r.wheel.clientWidth) return;
     r.wheel.style.setProperty('--mc-frame-w', Math.min(r.wheel.clientWidth + 12, Math.ceil(w) + 2 * FRAME_PAD) + 'px');
+    // the channels start at one left edge: the widest one centred under the ▲ ▼, the others lined up with it
+    r.wheel.style.setProperty('--mc-row-x', Math.max(8, Math.floor((r.wheel.clientWidth - Math.ceil(w)) / 2)) + 'px');
   }
 
   /**
